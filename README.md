@@ -2,7 +2,7 @@
 
 The Concrete Group's response to Boardroom's PR agency RFP. Single self-contained HTML presentation, built for a live 45-minute pitch and a cold leave-behind read.
 
-**[View the deck →](./TCG_Boardroom_Response.html)** (or the live Pages link below, once set)
+**[View the deck →](https://unclepauliees.github.io/tcg-boardroom-rfp/TCG_Boardroom_Response.html)**
 
 ## Files
 
