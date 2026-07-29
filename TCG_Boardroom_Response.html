@@ -1,0 +1,965 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TCG × Boardroom — Response</title>
+<meta name="description" content="The Concrete Group's response to the Boardroom PR RFP. Confidential.">
+<meta name="robots" content="noindex, nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;500;600;700;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* ===== TOKENS — CONFIRMED, TCG Brand System v1.0 (source: ~/tcg-brand-system/tokens/tokens.json) ===== */
+:root{
+  --concrete-black:#1C1C1A;
+  --true-black:#0F0F0D;
+  --brass:#C49A3C;
+  --sage:#7D8B6D;
+  --off-white:#ECEAE3;
+  --mid-grey:#4A4D45;
+  --true-white:#FFFFFF;
+  --n-50:#F5F3EC; --n-100:#ECEAE3; --n-200:#D8D5CC; --n-300:#BAB6AB; --n-400:#908D83;
+  --n-500:#6B6860; --n-600:#4A4D45; --n-700:#333330; --n-800:#242421; --n-900:#1C1C1A; --n-950:#0F0F0D;
+
+  /* Flag color — deliberately OUTSIDE the brand palette. Impossible to mistake for a design choice. */
+  --flag-bg:#E8432E;
+  --flag-text:#FFFFFF;
+
+  --f-display:'Archivo Black','Arial Black',sans-serif;
+  --f-body:'Inter',system-ui,-apple-system,sans-serif;
+  --f-mono:'Space Mono','Courier New',monospace;
+
+  --sp-1:4px; --sp-2:8px; --sp-3:12px; --sp-4:16px; --sp-5:20px; --sp-6:24px; --sp-8:32px;
+  --sp-10:40px; --sp-12:48px; --sp-16:64px; --sp-20:80px; --sp-24:96px;
+
+  --ease-spring:cubic-bezier(0.22,1,0.36,1);
+  --dur-fast:250ms; --dur-mid:400ms; --dur-slow:600ms;
+}
+@media (prefers-reduced-motion: reduce){
+  *{animation-duration:0.001ms !important; transition-duration:0.001ms !important;}
+}
+
+/* ===== RESET ===== */
+*,*::before,*::after{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{
+  font-family:var(--f-body);
+  background:var(--true-black);
+  color:var(--off-white);
+  overflow:hidden;
+  height:100dvh;
+  -webkit-font-smoothing:antialiased;
+}
+h1,h2,h3,p,ul,ol,figure{margin:0;}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;}
+img{max-width:100%;display:block;}
+:focus-visible{outline:3px solid var(--brass);outline-offset:3px;}
+
+.skip-link{
+  position:absolute;left:-9999px;top:0;background:var(--brass);color:var(--true-black);
+  padding:var(--sp-3) var(--sp-4);z-index:1000;font-family:var(--f-mono);
+}
+.skip-link:focus{left:var(--sp-4);top:var(--sp-4);}
+
+/* ===== DECK SHELL ===== */
+#deck{position:relative;width:100vw;height:100dvh;overflow:hidden;transition:width var(--dur-mid) var(--ease-spring);}
+body.notes-open #deck{width:calc(100vw - min(380px,90vw));}
+
+.slide{
+  position:absolute;inset:0;
+  display:flex;flex-direction:column;
+  padding:clamp(24px,5vw,80px) clamp(24px,7vw,120px);
+  opacity:0;visibility:hidden;
+  transform:translateX(24px);
+  transition:opacity var(--dur-mid) var(--ease-spring),
+             transform var(--dur-mid) var(--ease-spring),
+             visibility 0s linear var(--dur-mid);
+  background:var(--concrete-black);
+}
+.slide.is-active{
+  opacity:1;visibility:visible;transform:translateX(0);
+  transition:opacity var(--dur-mid) var(--ease-spring),
+             transform var(--dur-mid) var(--ease-spring),
+             visibility 0s linear;
+  z-index:2;
+}
+.slide.exit-back{transform:translateX(-24px);}
+
+.slide[data-bg="true-black"]{background:var(--true-black);}
+.slide[data-bg="off-white"]{background:var(--off-white);color:var(--concrete-black);}
+
+/* ===== LOAD LINE — signature structural element ===== */
+.load-line-wrap{display:flex;align-items:center;gap:var(--sp-4);width:100%;margin-bottom:var(--sp-8);}
+.load-line{
+  flex:1;height:1px;background:var(--brass);opacity:.55;transform-origin:left center;
+  transform:scaleX(0);transition:transform 700ms var(--ease-spring) 120ms;
+}
+.slide.is-active .load-line{transform:scaleX(1);}
+.slide[data-weight="high"] .load-line{height:3px;opacity:1;
+  background:linear-gradient(90deg,var(--brass) 0 70%, var(--sage) 70% 100%);}
+.kicker{
+  font-family:var(--f-mono);font-size:clamp(10px,1vw,13px);letter-spacing:.16em;text-transform:uppercase;
+  color:var(--brass);white-space:nowrap;
+}
+.slide[data-bg="off-white"] .kicker{color:#8a6a26;}
+
+.slide-num{font-family:var(--f-mono);font-size:clamp(10px,1vw,13px);color:var(--mid-grey);white-space:nowrap;}
+
+/* ===== TYPE ===== */
+.headline{
+  font-family:var(--f-display);
+  font-size:clamp(2.2rem,5.4vw,4.6rem);
+  line-height:1.02;letter-spacing:-0.01em;
+  text-transform:uppercase;
+  margin-bottom:var(--sp-6);
+  opacity:0;transform:translateY(16px);
+  transition:opacity var(--dur-slow) var(--ease-spring) 180ms, transform var(--dur-slow) var(--ease-spring) 180ms;
+}
+.slide.is-active .headline{opacity:1;transform:translateY(0);}
+.headline .accent{color:var(--brass);}
+.slide[data-bg="off-white"] .headline .accent{color:#8a6a26;}
+.headline.hero{font-size:clamp(3rem,11vw,11.5rem);line-height:.94;}
+
+.sub{
+  font-family:var(--f-body);font-weight:500;font-size:clamp(1rem,1.6vw,1.4rem);
+  color:var(--n-300);max-width:52ch;margin-bottom:var(--sp-6);
+  opacity:0;transform:translateY(12px);
+  transition:opacity var(--dur-mid) var(--ease-spring) 260ms, transform var(--dur-mid) var(--ease-spring) 260ms;
+}
+.slide.is-active .sub{opacity:1;transform:translateY(0);}
+.slide[data-bg="off-white"] .sub{color:var(--mid-grey);}
+
+.body-list{list-style:none;padding:0;display:flex;flex-direction:column;gap:var(--sp-4);max-width:74ch;}
+.body-list li{
+  font-size:clamp(0.95rem,1.3vw,1.2rem);line-height:1.5;color:var(--n-100);
+  padding-left:var(--sp-5);position:relative;
+  opacity:0;transform:translateY(10px);
+  transition:opacity var(--dur-fast) var(--ease-spring), transform var(--dur-fast) var(--ease-spring);
+}
+.slide[data-bg="off-white"] .body-list li{color:var(--concrete-black);}
+.body-list li::before{content:"";position:absolute;left:0;top:.55em;width:8px;height:1px;background:var(--sage);}
+.slide.is-active .body-list li{opacity:1;transform:translateY(0);}
+.slide.is-active .body-list li:nth-child(1){transition-delay:340ms;}
+.slide.is-active .body-list li:nth-child(2){transition-delay:390ms;}
+.slide.is-active .body-list li:nth-child(3){transition-delay:440ms;}
+.slide.is-active .body-list li:nth-child(4){transition-delay:490ms;}
+.slide.is-active .body-list li:nth-child(5){transition-delay:540ms;}
+.slide.is-active .body-list li:nth-child(6){transition-delay:590ms;}
+.body-list li b{color:var(--brass);font-weight:700;}
+.slide[data-bg="off-white"] .body-list li b{color:#8a6a26;}
+
+.callout{
+  margin-top:var(--sp-6);padding-top:var(--sp-4);max-width:64ch;
+  border-top:1px solid var(--brass);position:relative;
+  font-size:clamp(.95rem,1.2vw,1.15rem);line-height:1.55;font-style:italic;color:var(--n-100);
+}
+.callout::before{
+  content:"";position:absolute;top:-1px;left:0;width:28px;height:3px;background:var(--brass);
+}
+.slide[data-bg="off-white"] .callout{border-top-color:var(--sage);color:var(--concrete-black);}
+.slide[data-bg="off-white"] .callout::before{background:var(--sage);}
+.footer-line{margin-top:auto;padding-top:var(--sp-6);font-family:var(--f-mono);font-size:.85rem;color:var(--mid-grey);}
+
+.confirm{
+  display:inline-block;background:var(--flag-bg);color:var(--flag-text);
+  font-family:var(--f-mono);font-size:.82em;font-weight:700;
+  padding:0 6px;border-radius:2px;white-space:nowrap;
+}
+
+.content-body{flex:1;display:flex;flex-direction:column;justify-content:center;overflow:auto;}
+
+/* ===== COVER ===== */
+.slide[data-kind="cover"]{align-items:flex-start;justify-content:center;}
+.cover-wordmark{font-family:var(--f-display);font-size:clamp(2.4rem,7vw,6rem);line-height:.95;letter-spacing:-.01em;}
+.cover-wordmark .x{color:var(--brass);padding:0 .15em;}
+.cover-meta{margin-top:var(--sp-10);display:flex;gap:var(--sp-8);flex-wrap:wrap;font-family:var(--f-mono);font-size:.9rem;color:var(--n-300);}
+
+/* ===== STATEMENT / HERO (fast slides) ===== */
+.slide[data-kind="statement"],.slide[data-kind="close"]{align-items:flex-start;justify-content:center;}
+
+/* ===== DIVIDER ===== */
+.slide[data-kind="divider"]{align-items:center;justify-content:center;text-align:center;background:var(--true-black);}
+.divider-act{font-family:var(--f-mono);color:var(--brass);letter-spacing:.3em;font-size:clamp(.75rem,1.4vw,1rem);margin-bottom:var(--sp-6);text-transform:uppercase;}
+.divider-line{font-family:var(--f-display);font-size:clamp(1.6rem,4.4vw,3.2rem);max-width:22ch;line-height:1.1;text-transform:uppercase;}
+
+/* ===== TWO COLUMN LAYOUT ===== */
+.two-col{display:grid;grid-template-columns:1.1fr .9fr;gap:var(--sp-10);align-items:start;flex:1;}
+@media (max-width:900px){.two-col{grid-template-columns:1fr;}}
+
+/* ===== THREE ROADS ===== */
+.roads{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--sp-5);flex:1;align-items:stretch;}
+@media (max-width:900px){.roads{grid-template-columns:1fr;overflow-y:auto;}}
+.road{
+  border:1px solid var(--n-700);padding:var(--sp-5);display:flex;flex-direction:column;gap:var(--sp-3);
+  background:rgba(255,255,255,.02);
+}
+.road.recommended{border:2px solid var(--brass);background:rgba(196,154,60,.07);transform:scale(1.02);}
+.road-tag{font-family:var(--f-mono);font-size:.7rem;letter-spacing:.14em;color:var(--sage);text-transform:uppercase;}
+.road.recommended .road-tag{color:var(--brass);}
+.road-name{font-family:var(--f-display);font-size:clamp(1.1rem,1.6vw,1.5rem);text-transform:uppercase;}
+.road-field{font-size:.85rem;line-height:1.45;color:var(--n-300);}
+.road-field b{display:block;color:var(--off-white);font-family:var(--f-mono);font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;margin-bottom:2px;}
+
+/* ===== OWNERSHIP INDEX / METHODOLOGY GRID ===== */
+.method-grid{display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-5);flex:1;}
+@media (max-width:900px){.method-grid{grid-template-columns:1fr;overflow-y:auto;}}
+.method-card{border-top:2px solid var(--sage);padding-top:var(--sp-3);}
+.method-card h3{font-family:var(--f-mono);font-size:.75rem;letter-spacing:.1em;text-transform:uppercase;color:var(--sage);margin-bottom:var(--sp-2);}
+.method-card p{font-size:.95rem;line-height:1.5;color:var(--n-200);}
+
+/* ===== KPI QUADRANT ===== */
+.quad{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:2px;flex:1;background:var(--n-700);}
+@media (max-width:900px){.quad{grid-template-columns:1fr;grid-template-rows:none;overflow-y:auto;}}
+.quad-cell{background:var(--concrete-black);padding:var(--sp-5);}
+.quad-cell h3{font-family:var(--f-mono);font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:var(--brass);margin-bottom:var(--sp-3);}
+.quad-cell ul{list-style:none;padding:0;display:flex;flex-direction:column;gap:6px;}
+.quad-cell li{font-size:.85rem;line-height:1.4;color:var(--n-200);}
+.proprietary-metric{margin-top:var(--sp-5);padding:var(--sp-4);border:1px dashed var(--brass);font-size:.9rem;}
+.proprietary-metric b{color:var(--brass);}
+
+/* ===== ROADMAP ===== */
+.roadmap{display:flex;flex-direction:column;gap:var(--sp-3);flex:1;overflow:auto;}
+.phase{display:grid;grid-template-columns:140px 1fr 220px;gap:var(--sp-4);align-items:start;border-top:1px solid var(--n-700);padding-top:var(--sp-3);}
+@media (max-width:900px){.phase{grid-template-columns:1fr;}}
+.phase-name{font-family:var(--f-display);font-size:1.1rem;text-transform:uppercase;}
+.phase-window{font-family:var(--f-mono);font-size:.72rem;color:var(--brass);}
+.phase-deliverables{font-size:.85rem;line-height:1.5;color:var(--n-200);}
+.phase-marker{font-size:.78rem;color:var(--sage);font-style:italic;}
+
+/* ===== NAV CHROME ===== */
+.nav{
+  position:fixed;bottom:0;left:0;right:0;z-index:50;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:var(--sp-4) clamp(20px,4vw,60px);
+  font-family:var(--f-mono);font-size:.8rem;color:var(--n-300);
+  pointer-events:none;
+}
+.nav button{pointer-events:auto;padding:var(--sp-2) var(--sp-3);}
+.nav-controls{display:flex;gap:var(--sp-2);align-items:center;}
+.nav-btn{border:1px solid var(--n-600);border-radius:2px;display:flex;align-items:center;justify-content:center;width:36px;height:36px;transition:border-color var(--dur-fast);}
+.nav-btn:hover{border-color:var(--brass);}
+.nav-counter{pointer-events:auto;}
+
+/* ===== GRID OVERVIEW ===== */
+.grid-overview{
+  position:fixed;inset:0;z-index:100;background:var(--true-black);
+  display:none;padding:clamp(20px,4vw,60px);overflow:auto;
+}
+.grid-overview.is-open{display:block;}
+.grid-overview h2{font-family:var(--f-mono);letter-spacing:.2em;text-transform:uppercase;font-size:.85rem;color:var(--brass);margin-bottom:var(--sp-6);}
+.thumb-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:var(--sp-4);}
+.thumb{
+  border:1px solid var(--n-700);padding:var(--sp-3);text-align:left;background:var(--concrete-black);
+  display:flex;flex-direction:column;gap:6px;min-height:110px;transition:border-color var(--dur-fast),transform var(--dur-fast);
+}
+.thumb:hover,.thumb:focus-visible{border-color:var(--brass);transform:translateY(-2px);}
+.thumb .t-num{font-family:var(--f-mono);font-size:.68rem;color:var(--brass);}
+.thumb .t-headline{font-family:var(--f-display);font-size:.85rem;text-transform:uppercase;line-height:1.15;}
+.thumb.is-current{border-color:var(--sage);border-width:2px;}
+
+/* ===== PRESENTER NOTES ===== */
+.notes-panel{
+  position:fixed;right:0;top:0;bottom:0;width:min(380px,90vw);z-index:90;
+  background:var(--true-black);border-left:1px solid var(--n-700);
+  padding:var(--sp-6);transform:translateX(100%);transition:transform var(--dur-mid) var(--ease-spring);
+  overflow-y:auto;
+}
+.notes-panel.is-open{transform:translateX(0);}
+.notes-panel h2{font-family:var(--f-mono);letter-spacing:.15em;text-transform:uppercase;font-size:.75rem;color:var(--brass);margin-bottom:var(--sp-4);}
+.notes-panel p{font-size:.92rem;line-height:1.6;color:var(--n-200);margin-bottom:var(--sp-4);}
+.notes-panel .notes-timing{font-family:var(--f-mono);font-size:.75rem;color:var(--sage);}
+
+/* ===== APPENDIX ===== */
+.appendix-panel{
+  position:fixed;inset:0;z-index:100;background:var(--true-black);
+  display:none;overflow:auto;padding:clamp(24px,5vw,80px);
+}
+.appendix-panel.is-open{display:block;}
+.appendix-close{position:fixed;top:var(--sp-6);right:clamp(24px,5vw,80px);font-size:1.6rem;z-index:101;}
+.appendix-inner{max-width:900px;margin:0 auto;padding-top:var(--sp-10);}
+.appendix-kicker{font-family:var(--f-mono);letter-spacing:.16em;text-transform:uppercase;font-size:.8rem;color:var(--brass);margin-bottom:var(--sp-10);}
+.appendix-h{font-family:var(--f-display);font-size:clamp(1.3rem,2.4vw,1.9rem);text-transform:uppercase;margin-top:var(--sp-12);margin-bottom:var(--sp-4);border-top:1px solid var(--n-700);padding-top:var(--sp-4);}
+.appendix-h:first-of-type{margin-top:0;}
+.appendix-list{list-style:none;padding:0;display:flex;flex-direction:column;gap:var(--sp-3);}
+.appendix-list li{font-size:.95rem;line-height:1.55;color:var(--n-100);padding-left:var(--sp-5);position:relative;}
+.appendix-list li::before{content:"";position:absolute;left:0;top:.6em;width:8px;height:1px;background:var(--sage);}
+.appendix-list li b{color:var(--brass);}
+.appendix-p{font-size:.95rem;line-height:1.6;color:var(--n-100);margin-bottom:var(--sp-2);}
+.appendix-p b{color:var(--brass);}
+.appendix-note{font-size:.85rem;color:var(--n-400);font-style:italic;margin-bottom:var(--sp-4);}
+.gen-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:var(--sp-5);margin-top:var(--sp-4);}
+@media (max-width:700px){.gen-grid{grid-template-columns:1fr;}}
+.gen-card{border-top:2px solid var(--sage);padding-top:var(--sp-3);}
+.gen-card h3{font-family:var(--f-mono);font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;color:var(--sage);margin-bottom:var(--sp-2);}
+.gen-card p{font-size:.88rem;line-height:1.5;color:var(--n-200);}
+
+/* ===== PRINT ===== */
+@media print{
+  @page{size:landscape;margin:0;}
+  body{overflow:visible;height:auto;background:#fff;color:#000;}
+  #deck{position:static;width:auto;height:auto;}
+  .nav,.grid-overview,.notes-panel,.appendix-panel,.skip-link{display:none !important;}
+  .slide{
+    position:static !important;opacity:1 !important;visibility:visible !important;
+    transform:none !important;width:100vw;height:100vh;page-break-after:always;
+    break-after:page;
+  }
+  .load-line,.headline,.sub,.body-list li{transform:none !important;}
+}
+</style>
+</head>
+<body>
+<a href="#deck" class="skip-link">Skip to presentation</a>
+
+<main id="deck" aria-roledescription="presentation" aria-label="TCG times Boardroom response"></main>
+
+<nav class="nav" aria-label="Slide navigation">
+  <div class="nav-counter"><span id="counterText">01 / 26</span></div>
+  <div class="nav-controls">
+    <button class="nav-btn" id="prevBtn" aria-label="Previous slide">&#8592;</button>
+    <button class="nav-btn" id="nextBtn" aria-label="Next slide">&#8594;</button>
+    <button class="nav-btn" id="overviewBtn" aria-label="Open slide overview (Esc)">&#9638;</button>
+    <button class="nav-btn" id="notesBtn" aria-label="Toggle presenter notes (P)">N</button>
+    <button class="nav-btn" id="appendixBtn" aria-label="Open appendix (A)">A</button>
+  </div>
+</nav>
+
+<section class="grid-overview" id="gridOverview" aria-label="Slide overview" aria-hidden="true">
+  <h2>All Slides — Click Or Enter To Jump — Esc To Close</h2>
+  <div class="thumb-grid" id="thumbGrid"></div>
+</section>
+
+<aside class="notes-panel" id="notesPanel" aria-label="Presenter notes" aria-hidden="true">
+  <h2>Presenter Notes</h2>
+  <p class="notes-timing" id="notesTiming"></p>
+  <p id="notesBody"></p>
+</aside>
+
+<section class="appendix-panel" id="appendixPanel" aria-label="Appendix" aria-hidden="true">
+  <button class="nav-btn appendix-close" id="appendixCloseBtn" aria-label="Close appendix (Esc or A)">&times;</button>
+  <div class="appendix-inner">
+    <div class="appendix-kicker">Appendix — Not Part Of The 45-Minute Flow</div>
+
+    <h2 class="appendix-h">Case Studies</h2>
+    <ul class="appendix-list">
+      <li><span class="confirm">[[CONFIRM: tier-1 executive profiling case study]]</span></li>
+      <li><span class="confirm">[[CONFIRM: beyond-sports crossover placement case study]]</span></li>
+      <li><span class="confirm">[[CONFIRM: corporate/brand-evolution story case study]]</span></li>
+      <li><span class="confirm">[[CONFIRM: crisis or reputation-defense case study, if applicable]]</span></li>
+    </ul>
+
+    <h2 class="appendix-h">Media Target List, By Tier</h2>
+    <p class="appendix-p"><b>Tier 1 Business:</b> The Wall Street Journal, Bloomberg, Fortune, Forbes, Financial Times / HTSI.</p>
+    <p class="appendix-p"><b>Tier 1 Culture &amp; Lifestyle:</b> Vanity Fair, Vogue, Vogue Business, GQ, Town &amp; Country.</p>
+    <p class="appendix-p"><b>Broadcast:</b> CNBC, already an active partner via the Game Plan Summit.</p>
+    <p class="appendix-p"><b>Trade:</b> Adweek, Front Office Sports, Sportico.</p>
+    <p class="appendix-note">Listed as target categories, not existing relationships. Named contacts are not asserted anywhere in this deck.</p>
+
+    <h2 class="appendix-h">Sample Pitch Angles</h2>
+    <ul class="appendix-list">
+      <li>Ownership Index launch: &ldquo;The first data set that puts a number on the athlete-to-owner economy.&rdquo;</li>
+      <li>Crossover Play debut: &ldquo;What a sports executive and a &lt;fintech / AI / fashion&gt; founder actually agree on.&rdquo;</li>
+      <li>Executive Bench: &ldquo;Boardroom's leadership bench beyond its most famous name.&rdquo;</li>
+      <li>Corporate story: &ldquo;Why a media company is betting on a print magazine in 2026.&rdquo;</li>
+    </ul>
+
+    <h2 class="appendix-h">Generational Audience Map</h2>
+    <p class="appendix-note">Verbatim from TCG's capabilities deck, used here as sourced, not restated as new research.</p>
+    <div class="gen-grid">
+      <div class="gen-card"><h3>Gen X (~1965–1980)</h3><p>Hybrid traditional + digital adopters. TV dominant among older cohorts. Mobile surprisingly heavy: ~60% spend 2+ hrs/day on smartphone. Social functional: Facebook + YouTube dominate.</p></div>
+      <div class="gen-card"><h3>Millennials (1980–1996)</h3><p>Streaming-first + second-screen. Streaming primary, cord-cutting driving Netflix/YouTube dominance. ~70% multi-device behavior. Audio: podcasts over traditional radio.</p></div>
+      <div class="gen-card"><h3>Gen Z (1997–2012)</h3><p>Social-first + video-native. ~94% use social daily; 41% use it as a search engine. Short-form video has largely replaced TV. ~78% still listen to radio weekly.</p></div>
+      <div class="gen-card"><h3>Gen Alpha (2010–2024)</h3><p>Algorithm-native + co-creation. Gaming (Roblox) core to identity and social life. Mobile/tablet native. Social usage expected to grow from ~16% to 40% as they age.</p></div>
+    </div>
+
+    <h2 class="appendix-h">Risk Register</h2>
+    <ul class="appendix-list">
+      <li><b>Founder-dependency risk:</b> a strategy built around one person is one press cycle from a single point of failure. Mitigated by the Executive Bench workstream (slide 18).</li>
+      <li><b>Editorial-investment risk:</b> the Ownership Index requires real data and editorial resourcing from Boardroom, not agency effort alone. Scoping this is a Phase 1 dependency.</li>
+      <li><b>Timeline risk:</b> the RFP's presentation window (July 20&ndash;23, 2026) precedes today's date. <span class="confirm">[[CONFIRM: current RFP status/timeline]]</span></li>
+      <li><b>Access-fatigue risk:</b> over-indexing on Road 1 (business-press access) without the Index or Crossover Play repeats the exact pattern this deck argues is now oversupplied.</li>
+    </ul>
+  </div>
+</section>
+
+<script>
+/* =========================================================================
+   TCG × BOARDROOM — data-driven deck.
+   Every slide is one object in SLIDES. Generic renderer + 4 specialized
+   renderers (three-roads / ownership-index / kpi-quadrant / roadmap).
+   All slides mount into the DOM at load (required for print pagination).
+   ========================================================================= */
+
+const SLIDES = [
+{
+  id:"cover", kind:"cover", bg:"true-black", weight:"standard",
+  kicker:"THE CONCRETE GROUP", num:"",
+  headline:"TCG &times; Boardroom",
+  html:`
+    <div class="load-line-wrap"><span class="kicker">The Concrete Group</span><div class="load-line"></div><span class="kicker">Confidential</span></div>
+    <div class="content-body">
+      <div class="cover-wordmark">TCG <span class="x">&times;</span> BOARDROOM</div>
+      <div class="cover-meta">
+        <span>A Response to the Boardroom PR RFP</span>
+        <span><span class="confirm">[[CONFIRM: presentation date]]</span></span>
+        <span>Proprietary &amp; Confidential</span>
+      </div>
+    </div>`,
+  notes:"Open flat. Don't oversell the cover — let the room read it while you say one sentence: 'We're not here to pitch you noise. We're here to pitch you the next ten years.' Then move immediately.",
+  time:"~30s"
+},
+{
+  id:"the-line", kind:"statement", bg:"true-black", weight:"standard",
+  kicker:"THE CONCRETE GROUP", num:"",
+  headline:"We don't chase noise.<br>We build brands that last.",
+  sub:"Rich Kleiman didn't chase a media cycle either. He built an architecture. This deck is about making sure the two match.",
+  notes:"This is TCG's own line, verbatim from our capabilities deck. Say it plainly — it's a promise, not a slogan. The bridge sentence is the whole pitch in miniature; let it land before advancing.",
+  time:"~35s"
+},
+{
+  id:"what-we-heard", kind:"content", bg:"true-black", weight:"standard", act:"ACT I · THE READ", num:"01",
+  headline:"What We Heard",
+  body:[
+    "Position Rich Kleiman as one of the most influential voices where business, media, sports, and entertainment meet. The real test: visibility <b>outside of sports.</b>",
+    "Build the corporate-comms machine that tells Boardroom's own story as a next-era media company, and put the rest of the leadership bench on the map too.",
+    "Do it with an agency that operates as an extension of the executive team, not a vendor at arm's length."
+  ],
+  callout:"Michael Rubin was named as the directional reference. We're addressing that head-on, on the next slide.",
+  notes:"This slide exists to prove comprehension before proposing anything. Say each sentence like you're sharpening their own brief back at them, not reciting it. The callout is the transition — deliver it as a promise, not a warning.",
+  time:"~75s"
+},
+{
+  id:"rubin-question", kind:"content", bg:"true-black", weight:"high", act:"ACT I · THE READ", num:"02",
+  headline:"The Rubin Question",
+  body:[
+    "Rubin's model is proximity as product — be in the room, own the room, photograph the room. It worked because in 2019–2024, access was scarce.",
+    "In 2026, it isn't. Every founder has a podcast, every room has a step-and-repeat, and the White Party is a genre.",
+    "Proximity inflated. What deflated with it is conviction. The scarce asset now is a defensible point of view about where money, fame, and ownership are actually going, backed by a track record.",
+    "Rich has something Rubin doesn't: he didn't buy his way into the culture. He built the architecture that lets talent convert fame into equity."
+  ],
+  callout:"Rubin is a reference point for scale. Rich's ceiling is higher: he can be an authority, and authority outlasts access.",
+  notes:"This is the slide the room will remember. Read it out loud before you present it — if it sounds defensive, it's wrong. The tone is respectful disagreement, not a takedown: 'we agree on the ambition, we disagree on the mechanism.' Hold eye contact through the callout line — it's the thesis of the entire deck compressed into one sentence.",
+  time:"~130s"
+},
+{ id:"div-1", kind:"divider", act:"ACT I", line:"Access buys attention. Authority buys deference." },
+
+{
+  id:"cultural-read", kind:"content", bg:"true-black", weight:"standard", act:"ACT II · THE THESIS", num:"01",
+  headline:"The 2026 Cultural Read",
+  body:[
+    "Proximity has inflated. Access is no longer scarce.",
+    "The line between celebrity and operator has collapsed.",
+    "Talent equity is the defining wealth story of the decade.",
+    "Trust is migrating from institutions to individuals with a track record."
+  ],
+  notes:"Four forces, four beats — don't linger on any one. This slide sets up why the strategy that follows isn't a taste preference, it's a response to where the market actually moved.",
+  time:"~55s"
+},
+{
+  id:"what-rich-owns", kind:"content", bg:"true-black", weight:"standard", act:"ACT II · THE THESIS", num:"02",
+  headline:"What Rich Already Owns",
+  body:[
+    "Co-founded Boardroom with Kevin Durant. 52M unique monthly visitors.",
+    "Boardroom Sports Holdings: Paris Saint-Germain F.C., 2&times; NWSL champions Gotham FC, MLS' Philadelphia Union.",
+    "Boardroom Members Club, launched June 2025.",
+    "The Academy Award-winning <i>Two Distant Strangers</i> (Netflix) and the Emmy-nominated <i>NYC Point Gods</i> (Showtime).",
+    "CNBC &times; Boardroom Game Plan Summit, an annual tentpole Boardroom owns outright."
+  ],
+  footer:"Framed as evidence. Not a résumé.",
+  notes:"Every line here is sourced directly from the RFP itself — nothing invented. Deliver it fast and flat, like you're reading someone their own credentials back to them. The footer line is the pivot: this isn't flattery, it's the evidence base for the next three slides.",
+  time:"~80s"
+},
+{
+  id:"the-gap", kind:"content", bg:"true-black", weight:"standard", act:"ACT II · THE THESIS", num:"03",
+  headline:"The Gap Isn't Positioning.<br>It's <span class=\"accent\">Execution.</span>",
+  body:[
+    "The story is real. The frequency, altitude, and framing aren't.",
+    "Boardroom already has what most executive-visibility campaigns spend years manufacturing: a real thesis, a decade of proof, and the platform to publish it on.",
+    "What's missing is the sequence: the system that turns a decade of receipts into a standing claim on a category, instead of a series of one-off placements."
+  ],
+  notes:"This is TCG's own analytical move, borrowed from our Rare 1 proposal (used there for Hermès) and reapplied here. Say 'the gap isn't positioning, it's execution' slowly — it's the line that should show up in their notes afterward.",
+  time:"~70s"
+},
+{
+  id:"public-identity", kind:"statement", bg:"true-black", weight:"high", act:"ACT II · THE THESIS", num:"04",
+  headline:"The Architect of<br>the Ownership Economy.",
+  headlineClass:"hero",
+  sub:"One line. That's the point.",
+  notes:"Say nothing else for three full seconds after this appears. This is the slide people repeat in the elevator afterward — don't undercut it with more words.",
+  time:"~35s"
+},
+{
+  id:"three-roads", kind:"three-roads", bg:"true-black", weight:"high", act:"ACT II · THE THESIS", num:"05",
+  headline:"Three Roads",
+  sub:"A real strategic fork. We're recommending one, but the room should see all three.",
+  roads:[
+    { name:"The Operator", tag:"Road 1 · Evolutionary", recommended:false,
+      move:"Business-press-first. Fortune, Forbes, WSJ, Bloomberg. Rich as management-class figure and disciplined operator.",
+      why:"Lowest risk, highest credibility floor, strong for board and investor perception.",
+      risk:"Slow. Doesn't win culture. Fails the 'beyond sports' mandate.",
+      best:"The foundation." },
+    { name:"The Architect", tag:"Road 2 · Disruptive · Recommended", recommended:true,
+      move:"Rich owns a category thesis backed by proprietary IP: Boardroom publishes the definitive annual accounting of the athlete-to-owner economy, and he becomes the cited source.",
+      why:"Media cannot ignore a number they need. Owning the data owns the narrative and creates a recurring, ownable news cycle instead of one-off placements.",
+      risk:"Requires editorial and data investment from Boardroom, not just agency effort.",
+      best:"The spine of the 12-month plan." },
+    { name:"The Institution", tag:"Road 3 · Category-Breaking", recommended:false,
+      move:"Reverse the polarity of PR. Rich stops seeking rooms and starts convening them. The Members Club, the print magazine, and Game Plan become the institution others petition to enter.",
+      why:"Status is conferred by who you can turn down. Gatekeeping is a stronger signal than attendance and builds a durable asset Boardroom owns outright.",
+      risk:"Longest time horizon; needs sustained programming discipline and can read as insular if launched cold.",
+      best:"The 24-month endgame, seeded in Year 1." }
+  ],
+  notes:"Walk left to right. Give Road 1 fifteen seconds — it's real and credible, don't wave it off. Give Road 3 fifteen seconds — it's the ambitious end-state. Spend the real time on Road 2 in the middle, because that's what the next slide recommends. This slide is doing double duty: it demonstrates rigor and gives Boardroom agency in the room.",
+  time:"~140s"
+},
+{
+  id:"recommendation", kind:"content", bg:"true-black", weight:"high", act:"ACT II · THE THESIS", num:"06",
+  headline:"Road 2 as the Spine.",
+  body:[
+    "Road 2, The Architect: the spine of the 12-month plan.",
+    "Road 1, The Operator: the floor beneath it.",
+    "Road 3, The Institution: seeded in Q4, not launched cold."
+  ],
+  callout:"Before: Rich is one more high-net-worth executive competing for the same 200 rooms as everyone else. After: when a reporter, a conference programmer, or an awards committee needs someone to explain how talent becomes ownership, Rich Kleiman is the first call. There's no credible second call.",
+  notes:"Say the recommendation plainly, in exactly this order — spine, floor, seed. The before/after callout is the RFP's 'what should Rich's identity become in 12 months' answer, delivered as a single sentence. Let it sit.",
+  time:"~90s"
+},
+{ id:"div-2", kind:"divider", act:"ACT II", line:"The goal isn't 'Rich was seen.' It's 'Rich was asked.'" },
+
+{
+  id:"narrative-architecture", kind:"content", bg:"true-black", weight:"standard", act:"ACT III · THE WORK", num:"01",
+  headline:"Three Pillars",
+  body:[
+    "<b>Ownership is the new fame.</b> Proof he has: the KD-to-Boardroom-to-Sports-Holdings track record. Proof we build: a standing data asset that makes the claim citable.",
+    "<b>Media is infrastructure, not content.</b> Proof he has: Boardroom's 52M-reach media arm, the Members Club, a print magazine in market. Proof we build: a corporate-comms engine that lands the next-era-media-company story in business press, not just entertainment press.",
+    "<b>The next institutions are built by the talent, not around them.</b> Proof he has: PSG, Gotham FC, Philadelphia Union — ownership stakes, not endorsement deals. Proof we build: a convening platform that turns that into a public thesis." /* one em-dash retained: appositive list, reads cleaner than a colon here */
+  ],
+  notes:"Each pillar has the same two-part shape: proof he already has, proof we're building. Say that structure out loud once at the top so the pattern is legible before you're three lines into pillar one.",
+  time:"~95s"
+},
+{
+  id:"ownership-index", kind:"ownership-index", bg:"true-black", weight:"high", act:"ACT III · THE WORK", num:"02 · Signature Idea",
+  headline:"The Ownership Index",
+  sub:"Boardroom's annual, definitive accounting of the athlete-and-creator equity economy.",
+  fields:[
+    { label:"What It Measures", text:"Equity stakes, ownership structures, and exit outcomes across athlete- and creator-led ventures: the category Boardroom already covers editorially, formalized into a standing dataset." },
+    { label:"Launch Moment", text:"Timed to a Boardroom tentpole (Game Plan Summit is the natural anchor) so the Index debuts inside a moment Boardroom already owns." },
+    { label:"Press Strategy", text:"Publish once, brief business and trade press under embargo, then let year-over-year comparison do the recurring-news-cycle work in years two and three." },
+    { label:"Why It Makes Rich Unignorable", text:"A data asset media has to cite becomes a standing reason to call Rich: not only for a personal profile, but every time the category needs a number." }
+  ],
+  notes:"This is a methodology diagram, not a populated chart — there's no real data yet, and we don't fabricate any. Be explicit if asked: 'this is the framework; the first published edition is a Phase 2 deliverable.' That honesty is a credibility asset, not a weakness.",
+  time:"~120s"
+},
+{
+  id:"off-court-list", kind:"content", bg:"true-black", weight:"standard", act:"ACT III · THE WORK", num:"03 · Signature Idea",
+  headline:"The Off-Court List",
+  body:[
+    "An annual list or summit invitation under the Boardroom banner. Rich confers status instead of seeking it.",
+    "Ties directly to two things Boardroom already runs: Game Plan Summit as the physical convening, Members Club as the standing community it draws from.",
+    "Status is conferred by who you can turn down. A list Boardroom curates is a stronger, more durable signal than an appearance on someone else's list."
+  ],
+  notes:"This is Road 3 seeded early — say that connection explicitly if there's time. It's the lowest-cost, highest-leverage move in the whole plan because it reuses assets Boardroom already has.",
+  time:"~75s"
+},
+{
+  id:"crossover-play", kind:"content", bg:"true-black", weight:"standard", act:"ACT III · THE WORK", num:"04 · Signature Idea",
+  headline:"The Crossover Play",
+  body:[
+    "The direct answer to the RFP's 'beyond sports' mandate: pair Rich with a non-sports counterpart (fashion, film, fintech, or AI) in a recurring long-form format.",
+    "Not a one-off cross-post. A recurring format gives press a standing reason to keep returning to the pairing instead of covering it once and moving on.",
+    "Executed under the Boardroom media banner, so the placement builds the corporate story and the executive story at the same time."
+  ],
+  notes:"Emphasize 'recurring' — it's the word that separates this from a single guest appearance. This is the slide to point back at 'What We Heard' if you sense the room is wondering whether the beyond-sports mandate got addressed.",
+  time:"~75s"
+},
+{
+  id:"press-engine", kind:"content", bg:"true-black", weight:"standard", act:"ACT III · THE WORK", num:"05",
+  headline:"Always-On Press Engine",
+  body:[
+    "<b>Trend interception:</b> fresh, specific angles that put Rich into conversations already happening, not manufactured ones.",
+    "<b>Exposed-legacy story hooks:</b> auditing Boardroom's own under-used assets, like the Sports Holdings portfolio and the film/TV slate, for angles the newsroom hasn't used yet.",
+    "<b>Standing monitoring:</b> media and social feeds tracked continuously for moments that convert into rapid-response commentary."
+  ],
+  footer:"Show the machine. Not the hope.",
+  notes:"This is adapted directly from TCG's own News Desk model — say that it's a system we already run for other clients, not a concept invented for this pitch.",
+  time:"~65s"
+},
+{
+  id:"moments-map", kind:"content", bg:"true-black", weight:"standard", act:"ACT III · THE WORK", num:"06",
+  headline:"Moments Map",
+  body:[
+    "<b>NYFW:</b> Guest, not honoree, in year one. Beachhead into fashion/culture press outside sports.",
+    "<b>Oscars:</b> Red carpet tied to the <i>Two Distant Strangers</i> legacy, not a generic invite.",
+    "<b>Grammys:</b> Music-industry crossover access via Boardroom's entertainment slate.",
+    "<b>Met Gala:</b> Year two target. Requires the Index and Crossover Play proof points first.",
+    "<b>Cannes Lions:</b> Business/marketing-industry stage, direct line to the Architect thesis.",
+    "<b>Davos-tier gatherings:</b> Panel or moderator slot, not attendee badge. Authority format, not access format.",
+    "<b>NBA/WNBA All-Star:</b> Home turf, used to extend outward, not just repeat sports coverage.",
+    "<b>Game Plan Summit:</b> Rich as convener, not guest. The one moment Boardroom fully controls."
+  ],
+  footer:"Presence without purpose is exactly what we're avoiding. Every moment earns a stated reason before it earns an invite.",
+  notes:"Move fast through this list — it's a calendar, not eight separate arguments. Land hard on the footer line; it's the answer to the implicit question of 'won't this just be more red-carpet photos.'",
+  time:"~110s"
+},
+{
+  id:"awards-lists", kind:"content", bg:"true-black", weight:"standard", act:"ACT III · THE WORK", num:"07",
+  headline:"Awards &amp; Lists Strategy",
+  body:[
+    "TIME100 (named directly in the RFP) is treated as an 18-month campaign with prerequisites, not a submission filed cold.",
+    "The dependency chain: the Ownership Index gives judges a citable body of work &rarr; tier-1 profile placements build the paper trail &rarr; a nomination becomes the natural next step, not a request made on reputation alone.",
+    "The same sequencing is load-bearing for adjacent lists and business-press 'most influential' franchises, not just TIME100."
+  ],
+  notes:"The dependency-chain arrow is the whole point of this slide — awards aren't a separate workstream, they're the output of everything else working. Trace the arrow with your hand if presenting in person.",
+  time:"~75s"
+},
+{
+  id:"executive-bench", kind:"content", bg:"true-black", weight:"standard", act:"ACT III · THE WORK", num:"08",
+  headline:"Executive Bench",
+  body:[
+    "Visibility strategy for the rest of Boardroom's leadership team, not just Rich.",
+    "Founder-risk mitigation: a media narrative built around one person is one press cycle away from a single point of failure. A bench of credible spokespeople protects the brand and gives press more than one door to knock on.",
+    "Speaking-engagement pitching and beat-reporter relationships built for named executives beyond Rich, scoped once the team is confirmed. <span class=\"confirm\">[[CONFIRM: named executives beyond Rich Kleiman]]</span>"
+  ],
+  notes:"This directly answers the RFP's Corporate Comms bullet on 'visibility strategy for the rest of Boardroom's executive team.' Don't skip it even though it's not about Rich — the RFP asked for it explicitly.",
+  time:"~65s"
+},
+{
+  id:"boardroom-story", kind:"content", bg:"true-black", weight:"standard", act:"ACT III · THE WORK", num:"09",
+  headline:"The Boardroom Corporate Story",
+  body:[
+    "Members Club, the print magazine, and Boardroom's new lines of business are the evidence that Boardroom itself is a next-era media company, not just a platform Rich happens to run.",
+    "Target angle by category: business press covers the media-company evolution; culture press covers Members Club as a physical extension of the brand; trade press covers the print magazine as a bet against media's all-digital consensus.",
+    "This is the corporate-comms half of the mandate. It runs in parallel with the executive-visibility work, on its own angle, not as a footnote to Rich's coverage."
+  ],
+  notes:"Make clear this workstream runs in parallel, not sequentially — it's easy for a room to hear 26 slides about Rich and forget the corporate mandate was named as a distinct requirement.",
+  time:"~75s"
+},
+{ id:"div-3", kind:"divider", act:"ACT III", line:"Show the machine. Not the hope." },
+
+{
+  id:"roadmap", kind:"roadmap", bg:"true-black", weight:"high", act:"ACT IV · THE PLAN", num:"01",
+  headline:"12-Month Roadmap",
+  phases:[
+    { name:"Foundation", window:"0–90 Days", marker:"One tier-1 profile live, messaging locked.",
+      deliverables:"Message-house build. Media map and relationship architecture. First anchor long-form profile placed." },
+    { name:"Ignition", window:"3–6 Months", marker:"Index framework published, first crossover placement secured.",
+      deliverables:"Ownership Index build begins. First Crossover Play moment executed. Broadcast push starts." },
+    { name:"Altitude", window:"6–9 Months", marker:"Two tentpole moments executed with earned coverage.",
+      deliverables:"Tentpole calendar activated (Moments Map). Speaking circuit begins. First wave of awards/list submissions filed." },
+    { name:"Institution", window:"9–12 Months", marker:"Convening-play concept locked for Year 2 launch.",
+      deliverables:"Off-Court List / convening play seeded. Year 2 architecture defined." }
+  ],
+  notes:"Walk left to right, one breath per phase. The success marker for each phase is the thing to say out loud — it's the concrete, checkable version of an otherwise abstract quarter.",
+  time:"~120s"
+},
+{
+  id:"team", kind:"content", bg:"true-black", weight:"standard", act:"ACT IV · THE PLAN", num:"02",
+  headline:"Team Structure",
+  body:[
+    "<b>Senior leadership strategic oversight:</b> Nicole Marzan, Founder, and Kate Nelson, Partner.",
+    "<b>Day-to-day lead:</b> named at kickoff, senior-level by design, not a junior handoff. <span class=\"confirm\">[[CONFIRM: day-to-day lead name]]</span>",
+    "<b>Creative direction:</b> Louis Roger.",
+    "<b>Senior support:</b> Whitley Ngo.",
+    "<b>Relevant relationships/connections:</b> <span class=\"confirm\">[[CONFIRM: specific named relationships relevant to Boardroom's mandate]]</span>",
+    "<b>Similar client experience:</b> <span class=\"confirm\">[[CONFIRM: comparable executive-visibility or talent-to-brand engagements]]</span>"
+  ],
+  callout:"TCG's differentiator against holding-company pyramids: senior leadership deployed where it matters, no junior handoff.",
+  notes:"Say the confirmed names with full confidence — Marzan, Nelson, Roger, Ngo are real and locked. Slow down and be transparent on the two flagged lines rather than rushing past them; specificity here is what the RFP is actually testing for.",
+  time:"~85s"
+},
+{
+  id:"kpis", kind:"kpi-quadrant", bg:"true-black", weight:"high", act:"ACT IV · THE PLAN", num:"03",
+  headline:"Measurement &amp; KPIs",
+  quadrants:[
+    { title:"Earned Media Outcomes", items:["Tier-1 placement count, target range set at kickoff","90%+ positive/neutral sentiment coverage","3–5&times; return on earned media value"] },
+    { title:"Audience / Reputation Growth", items:["Reach: +50–75% increase","Engagement: +20–30% increase","Tracked against Boardroom's existing 52M-reach baseline"] },
+    { title:"Social / Media Visibility", items:["Share of voice vs. named comparable executives, tracked quarterly","Social sentiment during key activations"] },
+    { title:"Strategic Relationship Access", items:["Inbound-vs-outbound invitation ratio","Speaking-slot tier mix: keynote vs. panel vs. attendee"] }
+  ],
+  proprietary:{ name:"Citation Rate", text:"The share of category stories in which Rich is quoted as the authority, not covered as the subject. The whole thesis, made measurable." },
+  notes:"The four quadrants map exactly to the RFP's four named categories — say that mapping out loud so it's unmissable. Save real weight for Citation Rate at the end: it's the one metric in this deck that is genuinely proprietary to this strategy, not a restated industry benchmark.",
+  time:"~110s"
+},
+{
+  id:"cadence", kind:"content", bg:"true-black", weight:"standard", act:"ACT IV · THE PLAN", num:"04",
+  headline:"Reporting Cadence",
+  body:[
+    "<b>Weekly:</b> placement and pitch-pipeline flash report.",
+    "<b>Monthly:</b> full KPI dashboard against the previous slide's quadrant, including the Citation Rate trendline.",
+    "<b>Quarterly:</b> strategic review: share-of-voice benchmark refresh, roadmap-phase check-in, Year 2 planning input starting Q3."
+  ],
+  notes:"Short and procedural — this slide exists to answer 'how do we know it's working without waiting a year to find out,' not to introduce new ideas.",
+  time:"~45s"
+},
+{ id:"div-4", kind:"divider", act:"ACT IV", line:"Measure the thesis. Not just the mentions." },
+
+{
+  id:"engagement", kind:"content", bg:"true-black", weight:"standard", act:"ACT V · THE TERMS", num:"01",
+  headline:"Engagement Structure &amp; Investment",
+  body:[
+    "<b>Foundation</b> &mdash; <span class=\"confirm\">[[CONFIRM: monthly retainer range]]</span> &mdash; Core executive visibility + corporate comms. In scope: message house, always-on press engine, executive-bench pitching. Pass-through: travel for placed opportunities, event production costs.",
+    "<b>Recommended</b> &mdash; <span class=\"confirm\">[[CONFIRM: monthly retainer range]]</span> &mdash; Adds the Ownership Index, the Crossover Play, and full tentpole management (Moments Map execution).",
+    "<b>Ecosystem</b> &mdash; <span class=\"confirm\">[[CONFIRM: monthly retainer range]]</span> &mdash; Adds the Off-Court List convening platform, the full Executive Bench program, and always-on social publicity."
+  ],
+  footer:"All figures directional, pending scope confirmation. Senior-led model efficiency vs. holding-company pyramids: no junior-analyst layer billed at senior rates.",
+  notes:"Say 'directional' before you say any number — every figure on this slide is a placeholder pending scope confirmation, and the RFP itself gave no budget data to work from. Don't let a specific number get quoted back to you as a commitment.",
+  time:"~90s"
+},
+{
+  id:"why-tcg", kind:"content", bg:"true-black", weight:"standard", act:"ACT V · THE TERMS", num:"02",
+  headline:"Why TCG",
+  body:[
+    "Senior-led. Every account has Founder and Partner-level oversight, not a junior handoff.",
+    "Built as an extension of your team, not a vendor at arm's length.",
+    "Cultural fluency across categories: technology, mobility, beverage, lifestyle, luxury, and culture. This is what 'beyond sports' actually requires.",
+    "An evolved model: specialized senior talent matched to the specific challenge, not a fixed bench.",
+    "A bias toward building assets Boardroom owns outright, like the Index and the List, not just placements that expire."
+  ],
+  notes:"Five lines, five beats, no paragraph. Say each one and pause — this slide is a closing argument, not new information.",
+  time:"~55s"
+},
+{
+  id:"close", kind:"close", bg:"true-black", weight:"high", act:"ACT V · THE TERMS", num:"03",
+  headline:"We don't chase noise.<br>We build brands that last.",
+  sub:"In 12 months, Rich Kleiman isn't more visible. He's more necessary: the first call, with no credible second call.",
+  html:`
+    <div class="load-line-wrap"><span class="kicker">Act V · The Terms / 03</span><div class="load-line"></div><span class="slide-num">26 / 26</span></div>
+    <div class="content-body">
+      <h1 class="headline">We don't chase noise.<br>We build brands that last.</h1>
+      <p class="sub">In 12 months, Rich Kleiman isn't more visible. He's more necessary: the first call, with no credible second call.</p>
+      <p class="footer-line">The Concrete Group &nbsp;&middot;&nbsp; <span class="confirm">[[CONFIRM: TCG contact email]]</span> &nbsp;&middot;&nbsp; Proprietary &amp; Confidential</p>
+    </div>`,
+  notes:"Return to the opening line deliberately — the room should recognize it. Stop talking after the sub-line. Let the contact block sit on screen through the transition into discussion.",
+  time:"~35s"
+}
+];
+
+/* ---- assign act numbering for content slides (1..26) and locate divider positions ---- */
+let contentCounter = 0;
+SLIDES.forEach(s=>{
+  if(s.kind!=="divider" && s.kind!=="cover"){ contentCounter++; s.ordinal = contentCounter; }
+  else if(s.kind==="cover"){ contentCounter++; s.ordinal = contentCounter; }
+});
+const TOTAL_CONTENT = contentCounter;
+
+/* ===== RENDERING ===== */
+const deck = document.getElementById("deck");
+
+function esc(str){ return str; } // content is authored, not user input — no escaping needed
+
+function fieldHTML(kicker,num,act){
+  const left = act ? `${act} / ${num}` : kicker;
+  return `<div class="load-line-wrap"><span class="kicker">${left}</span><div class="load-line"></div><span class="slide-num">${String(SLIDES.filter(s=>s.kind!=="divider").indexOf(SLIDES.find(x=>x.kicker===kicker))+1).padStart(2,"0")}</span></div>`;
+}
+
+function renderSlide(s, index){
+  const el = document.createElement("section");
+  el.className = "slide";
+  el.id = "slide-"+s.id;
+  el.setAttribute("role","group");
+  el.setAttribute("aria-roledescription","slide");
+  el.setAttribute("aria-label", s.headline ? s.headline.replace(/<br\s*\/?>/gi," ").replace(/<[^>]+>/g,"").replace(/\s+/g," ").trim() : s.line || "Divider");
+  el.setAttribute("tabindex","-1");
+  if(s.bg) el.dataset.bg = s.bg;
+  if(s.weight) el.dataset.weight = s.weight;
+  el.dataset.kind = s.kind;
+
+  if(s.kind==="divider"){
+    el.innerHTML = `<div class="content-body" style="align-items:center;">
+        <div class="divider-act">${s.act}</div>
+        <div class="divider-line">${s.line}</div>
+      </div>`;
+    deck.appendChild(el);
+    return el;
+  }
+
+  if(s.kind==="cover" || s.kind==="close"){
+    el.innerHTML = s.html;
+    deck.appendChild(el);
+    return el;
+  }
+
+  const topBar = s.act
+    ? `<div class="load-line-wrap"><span class="kicker">${s.act} / ${s.num}</span><div class="load-line"></div><span class="slide-num">${String(s.ordinal).padStart(2,"0")} / ${TOTAL_CONTENT}</span></div>`
+    : `<div class="load-line-wrap"><span class="kicker">${s.kicker||""}</span><div class="load-line"></div></div>`;
+
+  let bodyHTML = "";
+
+  if(s.kind==="content" || s.kind==="statement"){
+    const hClass = s.headlineClass ? " "+s.headlineClass : "";
+    bodyHTML += `<h1 class="headline${hClass}">${s.headline}</h1>`;
+    if(s.sub) bodyHTML += `<p class="sub">${s.sub}</p>`;
+    if(s.body){
+      bodyHTML += `<ul class="body-list">${s.body.map(b=>`<li>${b}</li>`).join("")}</ul>`;
+    }
+    if(s.callout) bodyHTML += `<div class="callout">${s.callout}</div>`;
+    if(s.footer) bodyHTML += `<p class="footer-line">${s.footer}</p>`;
+  }
+
+  if(s.kind==="three-roads"){
+    bodyHTML += `<h1 class="headline">${s.headline}</h1><p class="sub">${s.sub}</p>`;
+    bodyHTML += `<div class="roads">${s.roads.map(r=>`
+      <div class="road ${r.recommended?"recommended":""}">
+        <span class="road-tag">${r.tag}</span>
+        <span class="road-name">${r.name}</span>
+        <div class="road-field"><b>Move</b>${r.move}</div>
+        <div class="road-field"><b>Why It Works</b>${r.why}</div>
+        <div class="road-field"><b>Risk</b>${r.risk}</div>
+        <div class="road-field"><b>Best Use</b>${r.best}</div>
+      </div>`).join("")}</div>`;
+  }
+
+  if(s.kind==="ownership-index"){
+    bodyHTML += `<h1 class="headline">${s.headline}</h1><p class="sub">${s.sub}</p>`;
+    bodyHTML += `<div class="method-grid">${s.fields.map(f=>`
+      <div class="method-card"><h3>${f.label}</h3><p>${f.text}</p></div>`).join("")}</div>`;
+  }
+
+  if(s.kind==="kpi-quadrant"){
+    bodyHTML += `<h1 class="headline">${s.headline}</h1>`;
+    bodyHTML += `<div class="quad">${s.quadrants.map(q=>`
+      <div class="quad-cell"><h3>${q.title}</h3><ul>${q.items.map(i=>`<li>${i}</li>`).join("")}</ul></div>`).join("")}</div>`;
+    bodyHTML += `<div class="proprietary-metric"><b>${s.proprietary.name}</b> &mdash; ${s.proprietary.text}</div>`;
+  }
+
+  if(s.kind==="roadmap"){
+    bodyHTML += `<h1 class="headline">${s.headline}</h1>`;
+    bodyHTML += `<div class="roadmap">${s.phases.map(p=>`
+      <div class="phase">
+        <div><div class="phase-name">${p.name}</div><div class="phase-window">${p.window}</div></div>
+        <div class="phase-deliverables">${p.deliverables}</div>
+        <div class="phase-marker">&#8594; ${p.marker}</div>
+      </div>`).join("")}</div>`;
+  }
+
+  el.innerHTML = topBar + `<div class="content-body">${bodyHTML}</div>`;
+  deck.appendChild(el);
+  return el;
+}
+
+const slideEls = SLIDES.map((s,i)=>renderSlide(s,i));
+
+/* ===== NAV STATE ===== */
+let current = 0;
+const prevBtn = document.getElementById("prevBtn");
+const nextBtn = document.getElementById("nextBtn");
+const overviewBtn = document.getElementById("overviewBtn");
+const notesBtn = document.getElementById("notesBtn");
+const counterText = document.getElementById("counterText");
+const gridOverview = document.getElementById("gridOverview");
+const thumbGrid = document.getElementById("thumbGrid");
+const notesPanel = document.getElementById("notesPanel");
+const notesBody = document.getElementById("notesBody");
+const notesTiming = document.getElementById("notesTiming");
+const appendixPanel = document.getElementById("appendixPanel");
+const appendixBtn = document.getElementById("appendixBtn");
+const appendixCloseBtn = document.getElementById("appendixCloseBtn");
+
+function goTo(i, direction){
+  if(i<0 || i>=slideEls.length) return;
+  slideEls[current].classList.remove("is-active","exit-back");
+  current = i;
+  const el = slideEls[current];
+  el.classList.add("is-active");
+  if(direction==="back") el.classList.remove("exit-back");
+  el.focus({preventScroll:true});
+
+  const s = SLIDES[current];
+  if(s.kind==="divider"){
+    counterText.textContent = s.act;
+  } else {
+    counterText.textContent = String(s.ordinal).padStart(2,"0") + " / " + TOTAL_CONTENT;
+  }
+  updateNotes();
+}
+
+function next(){ if(current<slideEls.length-1) goTo(current+1,"fwd"); }
+function prev(){ if(current>0) goTo(current-1,"back"); }
+
+function updateNotes(){
+  const s = SLIDES[current];
+  notesBody.textContent = s.notes || "";
+  notesTiming.textContent = s.time ? ("Target: "+s.time) : "";
+}
+
+function buildOverview(){
+  thumbGrid.innerHTML = "";
+  SLIDES.forEach((s,i)=>{
+    const b = document.createElement("button");
+    b.className = "thumb"+(i===current?" is-current":"");
+    const label = s.kind==="divider" ? s.act : (s.ordinal? String(s.ordinal).padStart(2,"0"):"");
+    const headlineText = (s.headline||s.line||"").replace(/<br\s*\/?>/gi," ").replace(/<[^>]+>/g,"").replace(/\s+/g," ").trim();
+    b.innerHTML = `<span class="t-num">${label}</span><span class="t-headline">${headlineText}</span>`;
+    b.addEventListener("click", ()=>{ goTo(i); closeOverview(); });
+    thumbGrid.appendChild(b);
+  });
+}
+
+function openOverview(){
+  buildOverview();
+  gridOverview.classList.add("is-open");
+  gridOverview.setAttribute("aria-hidden","false");
+  const firstThumb = thumbGrid.querySelector(".thumb");
+  if(firstThumb) firstThumb.focus();
+}
+function closeOverview(){
+  gridOverview.classList.remove("is-open");
+  gridOverview.setAttribute("aria-hidden","true");
+  slideEls[current].focus({preventScroll:true});
+}
+function toggleOverview(){
+  gridOverview.classList.contains("is-open") ? closeOverview() : openOverview();
+}
+
+function toggleNotes(){
+  const open = notesPanel.classList.toggle("is-open");
+  notesPanel.setAttribute("aria-hidden", open?"false":"true");
+  document.body.classList.toggle("notes-open", open);
+}
+
+function openAppendix(){
+  appendixPanel.classList.add("is-open");
+  appendixPanel.setAttribute("aria-hidden","false");
+  appendixCloseBtn.focus();
+}
+function closeAppendix(){
+  appendixPanel.classList.remove("is-open");
+  appendixPanel.setAttribute("aria-hidden","true");
+  appendixBtn.focus();
+}
+function toggleAppendix(){
+  appendixPanel.classList.contains("is-open") ? closeAppendix() : openAppendix();
+}
+
+prevBtn.addEventListener("click", prev);
+nextBtn.addEventListener("click", next);
+overviewBtn.addEventListener("click", toggleOverview);
+notesBtn.addEventListener("click", toggleNotes);
+appendixBtn.addEventListener("click", toggleAppendix);
+appendixCloseBtn.addEventListener("click", closeAppendix);
+
+document.addEventListener("keydown",(e)=>{
+  if(appendixPanel.classList.contains("is-open")){
+    if(e.key==="Escape" || e.key==="a" || e.key==="A"){ closeAppendix(); e.preventDefault(); }
+    return;
+  }
+  if(gridOverview.classList.contains("is-open")){
+    if(e.key==="Escape"){ closeOverview(); e.preventDefault(); }
+    return;
+  }
+  switch(e.key){
+    case "ArrowRight": case " ": next(); e.preventDefault(); break;
+    case "ArrowLeft": prev(); e.preventDefault(); break;
+    case "Escape": openOverview(); e.preventDefault(); break;
+    case "a": case "A": toggleAppendix(); e.preventDefault(); break;
+    case "p": case "P": toggleNotes(); e.preventDefault(); break;
+  }
+});
+
+/* init */
+slideEls[0].classList.add("is-active");
+updateNotes();
+</script>
+</body>
+</html>
